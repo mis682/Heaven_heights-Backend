@@ -93,6 +93,11 @@ exports.getGuardKpi = async (req, res) => {
   res.json({ from, to, lateThresholdMinutes: LATE_THRESHOLD_MINUTES, rows });
 };
 
+// Reused by utils/securityKpi.js to fold Garden City's guard rounds into the
+// MIS "Security KPI" combined total alongside the other patrol sites and
+// Night Guard.
+exports.computeGardenCityGuardKpiRows = computeGardenCityGuardKpiRows;
+
 exports.exportGuardKpiPdf = async (req, res) => {
   const { from, to } = req.query;
   if (!from || !to) return res.status(400).json({ message: "from and to are required" });

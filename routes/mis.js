@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const doerCtrl = require("../controllers/doerAssignmentController");
 const kpiCtrl = require("../controllers/misKpiController");
+const securityKpiCtrl = require("../controllers/securityKpiController");
 const asyncHandler = require("../utils/asyncHandler");
 const { requireAuth, requirePermission } = require("../middleware/auth");
 
@@ -16,5 +17,8 @@ router.get("/kpi/doer-detail", requireAuth, requirePermission("mis", "view"), as
 // No auth on the PDF routes — opened via window.open (no Authorization header to attach), same convention as every other module's kpi/export-pdf route.
 router.get("/kpi/export-pdf", asyncHandler(kpiCtrl.kpiExportPdf));
 router.get("/kpi/doer-detail/export-pdf", asyncHandler(kpiCtrl.doerDetailExportPdf));
+
+router.get("/security-kpi", requireAuth, requirePermission("mis", "view"), asyncHandler(securityKpiCtrl.kpi));
+router.get("/security-kpi/export-pdf", asyncHandler(securityKpiCtrl.kpiExportPdf));
 
 module.exports = router;
