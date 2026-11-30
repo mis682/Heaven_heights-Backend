@@ -29,7 +29,7 @@ function drawSummaryBoxes(doc, x, y, width, summary) {
     { label: "TOTAL COUNT", value: String(summary.totalCount), color: "#111827" },
     { label: "TOTAL OK", value: String(summary.totalOk), color: "#15803d" },
     { label: "TOTAL NOT OK", value: String(summary.totalNotOk), color: "#b91c1c" },
-    { label: "NOT OK %", value: `${summary.notOkPercent}%`, color: "#b91c1c" },
+    { label: "NOT OK %", value: `${summary.notOkPercent > 0 ? "-" : ""}${summary.notOkPercent}%`, color: "#b91c1c" },
   ];
 
   let cx = x;
@@ -86,7 +86,7 @@ function buildMisKpiPdf(from, to, summary, rows) {
       drawHeaderRow(doc, MARGIN, y);
       y += HEADER_HEIGHT;
     }
-    drawDataRow(doc, [r.doerName, r.totalCount, r.totalOk, r.totalNotOk, `${r.notOkPercent}%`], MARGIN, y);
+    drawDataRow(doc, [r.doerName, r.totalCount, r.totalOk, r.totalNotOk, `${r.notOkPercent > 0 ? "-" : ""}${r.notOkPercent}%`], MARGIN, y);
     y += ROW_HEIGHT;
   });
 
