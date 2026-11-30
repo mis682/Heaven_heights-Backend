@@ -73,4 +73,45 @@ async function computeDoerKpi({ from, to }) {
     .sort((a, b) => a.doerName.localeCompare(b.doerName));
 }
 
-module.exports = { computeDoerKpi };
+// Full Not-OK drill-down for one doer — every failing checkpoint/staff
+// entry across every module/scope assigned to them, so they (or whoever
+// manages them) can see exactly which checkpoint, on which date, in which
+// module, drove their KPI down. Used by the "Download Detail PDF" button
+// per doer row on the MIS KPI page.
+async function computeDoerNotOkDetails({ doerName, from, to }) {
+  const assignments = await DoerAssignment.find({ doerName }).lean();
+  const details = [];
+
+  for (const assignment of assignments) {
+    const config = MIS_MODULE_REGISTRY[assignment.moduleKey];
+    if (!config) continue;
+    const Model = config.model();
+
+    let extraFilter = {};
+    if (config.scopes) {
+      const scope = config.scopes.find((s) => s.scopeKey === assignment.scopeKey);
+      if (!scope) continue;
+      extraFilter = scope.extraFilter;
+    }
+
+    let groupKey = config.detailGroupKey;
+    let groupLabel = config.detailGroupLabel;
+    if (config.groupByEntry) {
+      // Restrict entries to this doer's exact scope (e.g. one site+designation
+      // out of Maintenance Uniform's many) by returning null for the rest —
+      // computeChecklistKpi skips any entry whose groupKey is null/undefined.
+      groupKey = (e) => (config.groupByEntry(e).scopeKey === assignment.scopeKey ? config.detailGroupKey(e) : null);
+    }
+
+    const rows = await computeChecklistKpi(Model, { from, to, extraFilter, goodStatus: config.goodStatus, groupKey, groupLabel });
+    for (const row of rows) {
+      for (const d of row.notOkDetails) {
+        details.push({ module: config.label, scope: assignment.scopeLabel, checkpoint: row.label, date: d.date, status: d.status });
+      }
+    }
+  }
+
+  return details.sort((a, b) => (a.date === b.date ? 0 : a.date < b.date ? 1 : -1));
+}
+
+module.exports = { computeDoerKpi, computeDoerNotOkDetails };
