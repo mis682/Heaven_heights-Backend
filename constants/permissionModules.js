@@ -6,6 +6,7 @@ const PERMISSION_MODULES = [
   { key: "vehicleManagement", label: "Vehicle Management" },
   { key: "keyHandover", label: "Key Handover" },
   { key: "maintenanceAudit", label: "Maintenance Audit" },
+  { key: "mis", label: "MIS" },
   { key: "nightGuard", label: "Night Guard" },
   { key: "fireMockDrill", label: "Fire Mock Drill" },
   { key: "gcHousekeeping", label: "Garden City Housekeeping" },
