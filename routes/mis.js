@@ -12,5 +12,7 @@ router.put("/doer-assignments/:id", requireAuth, requirePermission("mis", "edit"
 router.delete("/doer-assignments/:id", requireAuth, requirePermission("mis", "delete"), asyncHandler(doerCtrl.remove));
 
 router.get("/kpi", requireAuth, requirePermission("mis", "view"), asyncHandler(kpiCtrl.kpi));
+// No auth — PDF is opened via window.open (no Authorization header to attach), same convention as every other module's kpi/export-pdf route.
+router.get("/kpi/export-pdf", asyncHandler(kpiCtrl.kpiExportPdf));
 
 module.exports = router;
