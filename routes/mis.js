@@ -20,5 +20,6 @@ router.get("/kpi/doer-detail/export-pdf", asyncHandler(kpiCtrl.doerDetailExportP
 
 router.get("/security-kpi", requireAuth, requirePermission("mis", "view"), asyncHandler(securityKpiCtrl.kpi));
 router.get("/security-kpi/export-pdf", asyncHandler(securityKpiCtrl.kpiExportPdf));
+router.get("/security-kpi/detail/export-pdf", asyncHandler(securityKpiCtrl.kpiDetailExportPdf));
 
 module.exports = router;
