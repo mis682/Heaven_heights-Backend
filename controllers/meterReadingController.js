@@ -1,9 +1,10 @@
 const MeterReadingSubmission = require("../models/MeterReadingSubmission");
 const { fileToUrl } = require("../middleware/upload");
 const { METER_READING_SITES } = require("../constants/meterReadingSites");
+const { METER_READING_AUTHORISED_PERSONS } = require("../constants/meterReadingAuthorisedPersons");
 
 exports.meta = async (req, res) => {
-  res.json({ sites: METER_READING_SITES });
+  res.json({ sites: METER_READING_SITES, authorisedPersons: METER_READING_AUTHORISED_PERSONS });
 };
 
 exports.createSubmission = async (req, res) => {
