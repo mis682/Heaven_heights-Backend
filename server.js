@@ -74,6 +74,7 @@ app.use("/api/vehicle", lazyRoute(() => require("./routes/vehicle")));
 app.use("/api/key-handover", lazyRoute(() => require("./routes/keyHandover")));
 app.use("/api/maintenance-audit", lazyRoute(() => require("./routes/maintenanceAudit")));
 app.use("/api/mis", lazyRoute(() => require("./routes/mis")));
+app.use("/api/meter-reading", lazyRoute(() => require("./routes/meterReading")));
 app.use("/api/fire-mock-drill", lazyRoute(() => require("./routes/fireMockDrill")));
 app.use("/api/fire-mock-drill-report", lazyRoute(() => require("./routes/fireMockDrillReport")));
 app.use("/api/gc-housekeeping", lazyRoute(() => require("./routes/gcHousekeeping")));
