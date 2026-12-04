@@ -2,6 +2,7 @@ const MeterReadingSubmission = require("../models/MeterReadingSubmission");
 const { fileToUrl } = require("../middleware/upload");
 const { METER_READING_SITES } = require("../constants/meterReadingSites");
 const { METER_READING_AUTHORISED_PERSONS } = require("../constants/meterReadingAuthorisedPersons");
+const { computeSiteDashboard } = require("../utils/meterReadingDashboard");
 
 exports.meta = async (req, res) => {
   res.json({ sites: METER_READING_SITES, authorisedPersons: METER_READING_AUTHORISED_PERSONS });
@@ -25,4 +26,23 @@ exports.createSubmission = async (req, res) => {
   });
 
   res.status(201).json(submission);
+};
+
+exports.listSubmissions = async (req, res) => {
+  const { siteName } = req.query;
+  const filter = {};
+  if (siteName) filter.siteName = siteName;
+
+  const submissions = await MeterReadingSubmission.find(filter).sort({ submittedAt: -1 }).limit(1000);
+  res.json(submissions);
+};
+
+// Automatic, review-free daily series straight from raw submissions — backs
+// the Dashboard graph.
+exports.dashboard = async (req, res) => {
+  const { siteName, from, to } = req.query;
+  if (!siteName || !from || !to) return res.status(400).json({ message: "siteName, from and to are required" });
+
+  const points = await computeSiteDashboard(siteName, from, to);
+  res.json({ siteName, from, to, points });
 };
