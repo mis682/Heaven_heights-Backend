@@ -1,5 +1,6 @@
 const HeadOfficeSubmission = require("../models/HeadOfficeSubmission");
 const { notifyWebhook } = require("../utils/webhook");
+const { sendAlertEmail } = require("../utils/mailer");
 const { buildIstDateRangeFilter } = require("../utils/istDateRange");
 const { getFormByNumber } = require("../constants/headOfficeForms");
 
@@ -68,6 +69,29 @@ exports.listSubmissions = async (req, res) => {
       photoCount: s.photos.length,
     }))
   );
+};
+
+// Reported by the public form itself when a submission attempt ultimately
+// fails client-side (photo upload or final save) — this never reaches
+// createSubmission, so without this there would be zero trace anywhere
+// that a doer ever hit a failure. Fire-and-forget email alert, same
+// philosophy as the Cloudinary usage alerts — never blocks the doer's UI.
+exports.reportFailure = async (req, res) => {
+  const { formNumber, submittedBy, stage, errorMessage } = req.body;
+  const form = getFormByNumber(formNumber);
+
+  sendAlertEmail({
+    subject: `Head Office form submission failed — ${form?.label || `Form ${formNumber}`}`,
+    text:
+      `A Head Office public form submission failed and was NOT saved.\n\n` +
+      `Form: ${form?.label || formNumber}\n` +
+      `Submitted by: ${submittedBy || "(not entered yet)"}\n` +
+      `Failed at stage: ${stage}\n` +
+      `Error: ${errorMessage}\n\n` +
+      `The doer saw an error and will likely retry — if they don't, this submission is lost.`,
+  }).catch(() => {});
+
+  res.status(202).json({ message: "Reported" });
 };
 
 exports.getSubmission = async (req, res) => {
