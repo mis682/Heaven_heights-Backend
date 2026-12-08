@@ -34,9 +34,9 @@ async function findPriorReading(siteName, reportDate) {
   return null;
 }
 
-// Same idea as findPriorReading but for MD — some sites need MD tracked
-// daily too, independent of whether the meter-reading side was Holiday/
-// Closed that day (MD isn't gated on `status`, only on having a value).
+// Same idea as findPriorReading but for MD — MD is only ever filled when
+// status is "normal" (Holiday/Closed blanks out both fields), so this is
+// gated the same way.
 async function findPriorMd(siteName, reportDate) {
   const priorReports = await MeterReadingDailyReport.find({
     status: "submitted",
@@ -49,7 +49,7 @@ async function findPriorMd(siteName, reportDate) {
 
   for (const r of priorReports) {
     const entry = r.entries.find((e) => e.siteName === siteName);
-    if (entry && entry.md != null) {
+    if (entry && entry.status === "normal" && entry.md != null) {
       return { md: entry.md, reportDate: r.reportDate };
     }
   }

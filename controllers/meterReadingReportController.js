@@ -38,7 +38,7 @@ exports.saveDraft = async (req, res) => {
     siteName: e.siteName,
     status: e.status || "normal",
     reading: e.status === "normal" && e.reading !== "" && e.reading != null ? Number(e.reading) : null,
-    md: e.md !== "" && e.md != null ? Number(e.md) : null,
+    md: e.status === "normal" && e.md !== "" && e.md != null ? Number(e.md) : null,
   }));
 
   const report = await MeterReadingDailyReport.findOneAndUpdate(
