@@ -9,9 +9,9 @@ exports.meta = async (req, res) => {
 };
 
 exports.createSubmission = async (req, res) => {
-  const { siteName, submittedBy, meterReading, md } = req.body;
-  if (!siteName || !submittedBy || meterReading === undefined || meterReading === "") {
-    return res.status(400).json({ message: "siteName, submittedBy and meterReading are required" });
+  const { siteName, submittedBy, readingDate, meterReading, md } = req.body;
+  if (!siteName || !submittedBy || !readingDate || meterReading === undefined || meterReading === "") {
+    return res.status(400).json({ message: "siteName, submittedBy, readingDate and meterReading are required" });
   }
 
   const meterImage = req.files?.meterImage?.[0];
@@ -20,6 +20,7 @@ exports.createSubmission = async (req, res) => {
   const submission = await MeterReadingSubmission.create({
     siteName,
     submittedBy,
+    readingDate,
     meterReading: Number(meterReading),
     md: md !== undefined && md !== "" ? Number(md) : null,
     meterImageUrl: fileToUrl(meterImage),
