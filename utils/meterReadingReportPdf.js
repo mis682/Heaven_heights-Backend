@@ -10,11 +10,12 @@ const MARGIN = 24;
 const PAGE_HEIGHT = 780;
 
 const COLUMNS = [
-  { label: "Site Name", width: 260 },
-  { label: "Status", width: 70 },
-  { label: "Meter Reading", width: 90 },
-  { label: "Per Day Reading", width: 100 },
-  { label: "MD", width: 60 },
+  { label: "Site Name", width: 230 },
+  { label: "Status", width: 60 },
+  { label: "Meter Reading", width: 80 },
+  { label: "Per Day Reading", width: 90 },
+  { label: "MD", width: 55 },
+  { label: "Per Day MD", width: 80 },
 ];
 
 function drawHeaderRow(doc, x, y) {
@@ -59,7 +60,8 @@ function buildMeterReadingReportPdf(reportDate, entries) {
       y += HEADER_HEIGHT;
     }
     const perDay = e.perDayReading == null ? "—" : e.spansDays > 1 ? `${e.perDayReading} (${e.spansDays}d)` : e.perDayReading;
-    drawDataRow(doc, [e.siteName, e.status, e.reading ?? "—", perDay, e.md ?? "—"], MARGIN, y);
+    const perDayMd = e.perDayMd == null ? "—" : e.mdSpansDays > 1 ? `${e.perDayMd} (${e.mdSpansDays}d)` : e.perDayMd;
+    drawDataRow(doc, [e.siteName, e.status, e.reading ?? "—", perDay, e.md ?? "—", perDayMd], MARGIN, y);
     y += ROW_HEIGHT;
   });
 

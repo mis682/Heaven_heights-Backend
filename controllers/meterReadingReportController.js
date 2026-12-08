@@ -1,7 +1,7 @@
 const ExcelJS = require("exceljs");
 const MeterReadingDailyReport = require("../models/MeterReadingDailyReport");
 const { METER_READING_SITES } = require("../constants/meterReadingSites");
-const { enrichEntries, findPriorReading, daysBetween } = require("../utils/meterReadingCalc");
+const { enrichEntries, findPriorReading, findPriorMd, daysBetween } = require("../utils/meterReadingCalc");
 const { buildMeterReadingReportPdf } = require("../utils/meterReadingReportPdf");
 
 const STATUS_OPTIONS = ["normal", "holiday", "closed"];
@@ -99,8 +99,8 @@ exports.listSubmitted = async (req, res) => {
   res.json(summarized);
 };
 
-// Per-site time series — Date | Reading | Per Day Reading | MD | Status —
-// across a date range, for the Admin Report View's site dropdown.
+// Per-site time series — Date | Reading | Per Day Reading | MD | Per Day MD
+// | Status — across a date range, for the Admin Report View's site dropdown.
 exports.siteHistory = async (req, res) => {
   const { site, from, to } = req.query;
   if (!site || !from || !to) return res.status(400).json({ message: "site, from and to are required" });
@@ -119,20 +119,29 @@ exports.siteHistory = async (req, res) => {
     const entry = r.entries.find((e) => e.siteName === site);
     if (!entry) continue;
 
-    if (entry.status !== "normal" || entry.reading == null) {
-      rows.push({ date: r.reportDate, reading: null, perDayReading: null, spansDays: null, md: entry.md, status: entry.status });
-      continue;
+    let reading = null;
+    let perDayReading = null;
+    let spansDays = null;
+    if (entry.status === "normal" && entry.reading != null) {
+      reading = entry.reading;
+      const prior = await findPriorReading(site, r.reportDate);
+      if (prior) {
+        perDayReading = Math.round((entry.reading - prior.reading) * 100) / 100;
+        spansDays = daysBetween(prior.reportDate, r.reportDate);
+      }
     }
 
-    const prior = await findPriorReading(site, r.reportDate);
-    rows.push({
-      date: r.reportDate,
-      reading: entry.reading,
-      perDayReading: prior ? Math.round((entry.reading - prior.reading) * 100) / 100 : null,
-      spansDays: prior ? daysBetween(prior.reportDate, r.reportDate) : null,
-      md: entry.md,
-      status: entry.status,
-    });
+    let perDayMd = null;
+    let mdSpansDays = null;
+    if (entry.md != null) {
+      const priorMd = await findPriorMd(site, r.reportDate);
+      if (priorMd) {
+        perDayMd = Math.round((entry.md - priorMd.md) * 100) / 100;
+        mdSpansDays = daysBetween(priorMd.reportDate, r.reportDate);
+      }
+    }
+
+    rows.push({ date: r.reportDate, reading, perDayReading, spansDays, md: entry.md, perDayMd, mdSpansDays, status: entry.status });
   }
 
   res.json({ site, from, to, rows });
@@ -194,6 +203,7 @@ exports.exportExcel = async (req, res) => {
     { header: "Meter Reading", key: "reading", width: 16 },
     { header: "Per Day Reading", key: "perDayReading", width: 18 },
     { header: "MD", key: "md", width: 10 },
+    { header: "Per Day MD", key: "perDayMd", width: 14 },
   ];
   enriched.forEach((e) => {
     sheet.addRow({
@@ -202,6 +212,7 @@ exports.exportExcel = async (req, res) => {
       reading: e.reading ?? "",
       perDayReading: e.perDayReading ?? "",
       md: e.md ?? "",
+      perDayMd: e.perDayMd ?? "",
     });
   });
   sheet.getRow(1).font = { bold: true };
