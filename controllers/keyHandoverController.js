@@ -1,7 +1,7 @@
 const KeyHandover = require("../models/KeyHandover");
 
 const VEHICLES = ["Car", "EV"];
-const DRIVERS = ["Neeraj", "Manoj", "Dharmendra"];
+const DRIVERS = ["Neeraj", "Manoj", "Dharmendra", "Gajendra"];
 
 exports.meta = async (req, res) => {
   res.json({ vehicles: VEHICLES, drivers: DRIVERS });
