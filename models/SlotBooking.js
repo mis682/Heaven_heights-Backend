@@ -29,6 +29,11 @@ const SlotBookingSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// One booking per date+slot, enforced at the DB level (not just app-level
+// filtering) — closes the race window where two people submit the same
+// open slot at nearly the same instant.
+SlotBookingSchema.index({ date: 1, slotTiming: 1 }, { unique: true });
+
 SlotBookingSchema.statics.SLOT_TIMINGS = SLOT_TIMINGS;
 
 module.exports = mongoose.model("SlotBooking", SlotBookingSchema);

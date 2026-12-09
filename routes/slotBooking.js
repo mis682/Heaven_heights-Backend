@@ -7,6 +7,7 @@ const { requireAuth, requirePermission } = require("../middleware/auth");
 // Meta and create stay public — this is the Slot Booking Form anyone can
 // fill in, no login.
 router.get("/meta", asyncHandler(ctrl.meta));
+router.get("/booked-slots", asyncHandler(ctrl.bookedSlots));
 router.post("/", asyncHandler(ctrl.createSubmission));
 
 router.get("/", requireAuth, requirePermission("vehicleManagement", "view"), asyncHandler(ctrl.listSubmissions));

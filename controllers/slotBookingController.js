@@ -9,6 +9,17 @@ exports.meta = async (req, res) => {
   res.json({ departments: DEPARTMENTS, vehicles: VEHICLES, slotTimings: SlotBooking.SLOT_TIMINGS });
 };
 
+// Which slots are already taken for a given date — the public form uses
+// this to hide already-booked slots from its dropdown, so two people can't
+// pick the same date+slot.
+exports.bookedSlots = async (req, res) => {
+  const { date } = req.query;
+  if (!date) return res.status(400).json({ message: "date is required" });
+
+  const bookings = await SlotBooking.find({ date }).select("slotTiming").lean();
+  res.json({ date, bookedSlots: bookings.map((b) => b.slotTiming) });
+};
+
 exports.createSubmission = async (req, res) => {
   const { date, department, personName, description, fromLocation, toLocation, slotTiming } = req.body;
   if (!date || !department || !personName || !description || !fromLocation || !toLocation || !slotTiming) {
@@ -19,8 +30,15 @@ exports.createSubmission = async (req, res) => {
   if (!DEPARTMENTS.includes(department)) return res.status(400).json({ message: "Invalid department" });
   if (!SlotBooking.SLOT_TIMINGS.includes(slotTiming)) return res.status(400).json({ message: "Invalid slotTiming" });
 
-  const booking = await SlotBooking.create({ date, department, personName, description, fromLocation, toLocation, slotTiming });
-  res.status(201).json(booking);
+  try {
+    const booking = await SlotBooking.create({ date, department, personName, description, fromLocation, toLocation, slotTiming });
+    res.status(201).json(booking);
+  } catch (err) {
+    if (err.code === 11000) {
+      return res.status(409).json({ message: "Yeh slot is date ke liye already book ho chuka hai — koi aur slot select karein." });
+    }
+    throw err;
+  }
 };
 
 exports.listSubmissions = async (req, res) => {
