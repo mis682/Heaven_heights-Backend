@@ -39,7 +39,7 @@ exports.createSubmission = async (req, res) => {
       submittedAt: submission.submittedAt,
       message: `📟 Meter Reading — *${siteName}* (${readingDate})\nAuthorised Person: ${submittedBy}\nMeter Reading: ${submission.meterReading}\nMD: ${submission.md ?? "—"}`,
     },
-    "N8N_METER_READING_WEBHOOK_URL"
+    "N8N_HH_METER_READING_WEBHOOK_URL"
   );
 
   res.status(201).json(submission);
