@@ -1,0 +1,15 @@
+const express = require("express");
+const router = express.Router();
+const ctrl = require("../controllers/slotBookingController");
+const asyncHandler = require("../utils/asyncHandler");
+const { requireAuth, requirePermission } = require("../middleware/auth");
+
+// Meta and create stay public — this is the Slot Booking Form anyone can
+// fill in, no login.
+router.get("/meta", asyncHandler(ctrl.meta));
+router.post("/", asyncHandler(ctrl.createSubmission));
+
+router.get("/", requireAuth, requirePermission("vehicleManagement", "view"), asyncHandler(ctrl.listSubmissions));
+router.put("/:id/vehicle", requireAuth, requirePermission("vehicleManagement", "edit"), asyncHandler(ctrl.assignVehicle));
+
+module.exports = router;

@@ -71,6 +71,7 @@ app.use("/api/staff-profile", lazyRoute(() => require("./routes/staffProfile")))
 app.use("/api/payroll", lazyRoute(() => require("./routes/payroll")));
 app.use("/api/maintenance-staff-in-out", lazyRoute(() => require("./routes/maintenanceStaffInOut")));
 app.use("/api/vehicle", lazyRoute(() => require("./routes/vehicle")));
+app.use("/api/slot-booking", lazyRoute(() => require("./routes/slotBooking")));
 app.use("/api/key-handover", lazyRoute(() => require("./routes/keyHandover")));
 app.use("/api/maintenance-audit", lazyRoute(() => require("./routes/maintenanceAudit")));
 app.use("/api/mis", lazyRoute(() => require("./routes/mis")));
