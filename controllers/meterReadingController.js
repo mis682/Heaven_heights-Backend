@@ -16,7 +16,6 @@ exports.createSubmission = async (req, res) => {
   }
 
   const meterImage = req.files?.meterImage?.[0];
-  if (!meterImage) return res.status(400).json({ message: "meterImage is required" });
 
   const submission = await MeterReadingSubmission.create({
     siteName,
@@ -24,7 +23,7 @@ exports.createSubmission = async (req, res) => {
     readingDate,
     meterReading: Number(meterReading),
     md: md !== undefined && md !== "" ? Number(md) : null,
-    meterImageUrl: fileToUrl(meterImage),
+    meterImageUrl: meterImage ? fileToUrl(meterImage) : "",
   });
 
   notifyWebhook(

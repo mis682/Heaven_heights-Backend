@@ -10,7 +10,7 @@ const MeterReadingSubmissionSchema = new mongoose.Schema(
     readingDate: { type: String, required: true },
     meterReading: { type: Number, required: true },
     md: { type: Number, default: null },
-    meterImageUrl: { type: String, required: true },
+    meterImageUrl: { type: String, default: "" },
     submittedAt: { type: Date, default: Date.now },
   },
   { timestamps: true }
