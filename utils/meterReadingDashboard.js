@@ -24,15 +24,37 @@ async function computeSiteDashboard(siteName, from, to) {
     .select("readingDate meterReading")
     .lean();
 
+  // MD's own "last known" tracker is separate from the reading one — a
+  // submission can have a reading but no MD (it's optional on the form), so
+  // the last MD actually seen can be several submissions further back.
+  const priorMdSub = await MeterReadingSubmission.findOne({ siteName, readingDate: { $lt: from }, md: { $ne: null } })
+    .sort({ readingDate: -1 })
+    .select("readingDate md")
+    .lean();
+
   let lastReading = priorSub ? priorSub.meterReading : null;
   let lastDate = priorSub ? priorSub.readingDate : null;
+  let lastMd = priorMdSub ? priorMdSub.md : null;
+  let lastMdDate = priorMdSub ? priorMdSub.readingDate : null;
 
   const points = [];
   for (const date of [...byDate.keys()].sort()) {
     const sub = byDate.get(date);
     const perDayReading = lastReading != null ? Math.round((sub.meterReading - lastReading) * 100) / 100 : null;
     const spansDays = lastDate ? daysBetween(lastDate, date) : null;
-    points.push({ date, reading: sub.meterReading, perDayReading, spansDays, md: sub.md });
+
+    let perDayMd = null;
+    let mdSpansDays = null;
+    if (sub.md != null) {
+      if (lastMd != null) {
+        perDayMd = Math.round((sub.md - lastMd) * 100) / 100;
+        mdSpansDays = daysBetween(lastMdDate, date);
+      }
+      lastMd = sub.md;
+      lastMdDate = date;
+    }
+
+    points.push({ date, reading: sub.meterReading, perDayReading, spansDays, md: sub.md, perDayMd, mdSpansDays });
     lastReading = sub.meterReading;
     lastDate = date;
   }
