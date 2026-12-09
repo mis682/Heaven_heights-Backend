@@ -1,5 +1,6 @@
 const MeterReadingSubmission = require("../models/MeterReadingSubmission");
 const { fileToUrl } = require("../middleware/upload");
+const { notifyWebhook } = require("../utils/webhook");
 const { METER_READING_SITES } = require("../constants/meterReadingSites");
 const { METER_READING_AUTHORISED_PERSONS } = require("../constants/meterReadingAuthorisedPersons");
 const { computeSiteDashboard } = require("../utils/meterReadingDashboard");
@@ -25,6 +26,21 @@ exports.createSubmission = async (req, res) => {
     md: md !== undefined && md !== "" ? Number(md) : null,
     meterImageUrl: fileToUrl(meterImage),
   });
+
+  notifyWebhook(
+    {
+      type: "meterReading",
+      siteName,
+      submittedBy,
+      readingDate,
+      meterReading: submission.meterReading,
+      md: submission.md,
+      meterImageUrl: submission.meterImageUrl,
+      submittedAt: submission.submittedAt,
+      message: `📟 Meter Reading — *${siteName}* (${readingDate})\nAuthorised Person: ${submittedBy}\nMeter Reading: ${submission.meterReading}\nMD: ${submission.md ?? "—"}`,
+    },
+    "N8N_METER_READING_WEBHOOK_URL"
+  );
 
   res.status(201).json(submission);
 };
