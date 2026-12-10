@@ -26,6 +26,18 @@ exports.createSubmission = async (req, res) => {
     meterImageUrl: meterImage ? fileToUrl(meterImage) : "",
   });
 
+  const messageLines = [
+    `📟 Meter Reading — *${siteName}* (${readingDate})`,
+    `Authorised Person: ${submittedBy}`,
+    `Meter Reading: ${submission.meterReading}`,
+    `MD: ${submission.md ?? "—"}`,
+  ];
+  // Embedded as a "Label: cloudinary-url" line (not just the separate
+  // meterImageUrl field below) so the existing n8n Code node — which scans
+  // the message text for cloudinary.com URLs to turn into Slack image
+  // blocks — picks it up the same way it does for other modules' photos.
+  if (submission.meterImageUrl) messageLines.push(`Meter Image: ${submission.meterImageUrl}`);
+
   notifyWebhook(
     {
       type: "meterReading",
@@ -36,7 +48,7 @@ exports.createSubmission = async (req, res) => {
       md: submission.md,
       meterImageUrl: submission.meterImageUrl,
       submittedAt: submission.submittedAt,
-      message: `📟 Meter Reading — *${siteName}* (${readingDate})\nAuthorised Person: ${submittedBy}\nMeter Reading: ${submission.meterReading}\nMD: ${submission.md ?? "—"}`,
+      message: messageLines.join("\n"),
     },
     "N8N_HH_METER_READING_WEBHOOK_URL"
   );
