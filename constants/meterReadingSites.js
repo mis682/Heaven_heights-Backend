@@ -24,7 +24,7 @@ const METER_READING_SITES = [
   "Sales Office Solar Meter (GC)",
   "Regal Garden 11 KV (N2312001217)",
   "One Business Center Solar",
-  "Main Gate Common Area (RG)",
+  "Regal Garden 33 KV (H2421039132)",
   "Wildflower",
   "Westgate (N2307029194)",
   "Eden Garden",
