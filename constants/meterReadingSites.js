@@ -22,7 +22,7 @@ const METER_READING_SITES = [
   "OBC Temporary NP (N2312000011)",
   "Commercial (GC) (N2191006373)",
   "Sales Office Solar Meter (GC)",
-  "Regal Garden Common area (N2312001217)",
+  "Regal Garden 11 KV (N2312001217)",
   "One Business Center Solar",
   "Main Gate Common Area (RG)",
   "Wildflower",
