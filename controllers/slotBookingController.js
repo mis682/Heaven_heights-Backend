@@ -50,9 +50,9 @@ exports.listSubmissions = async (req, res) => {
   res.json(bookings);
 };
 
-// Coordinator assigns which vehicle covers this booking — the only field
-// editable from the Submissions page, same pattern as Key Handover's
-// inline Out-Time picker.
+// Coordinator assigns which vehicle covers this booking — the quick inline
+// picker on the Submissions page, same pattern as Key Handover's inline
+// Out-Time picker.
 exports.assignVehicle = async (req, res) => {
   const { id } = req.params;
   const { vehicleName } = req.body;
@@ -61,4 +61,36 @@ exports.assignVehicle = async (req, res) => {
   const booking = await SlotBooking.findByIdAndUpdate(id, { vehicleName: vehicleName || "" }, { new: true });
   if (!booking) return res.status(404).json({ message: "Booking not found" });
   res.json(booking);
+};
+
+exports.updateSubmission = async (req, res) => {
+  const { date, department, personName, description, fromLocation, toLocation, slotTiming } = req.body;
+  if (!date || !department || !personName || !description || !fromLocation || !toLocation || !slotTiming) {
+    return res.status(400).json({
+      message: "date, department, personName, description, fromLocation, toLocation and slotTiming are required",
+    });
+  }
+  if (!DEPARTMENTS.includes(department)) return res.status(400).json({ message: "Invalid department" });
+  if (!SlotBooking.SLOT_TIMINGS.includes(slotTiming)) return res.status(400).json({ message: "Invalid slotTiming" });
+
+  try {
+    const booking = await SlotBooking.findByIdAndUpdate(
+      req.params.id,
+      { date, department, personName, description, fromLocation, toLocation, slotTiming },
+      { new: true, runValidators: true }
+    );
+    if (!booking) return res.status(404).json({ message: "Booking not found" });
+    res.json(booking);
+  } catch (err) {
+    if (err.code === 11000) {
+      return res.status(409).json({ message: "Yeh slot is date ke liye already book ho chuka hai — koi aur slot select karein." });
+    }
+    throw err;
+  }
+};
+
+exports.deleteSubmission = async (req, res) => {
+  const booking = await SlotBooking.findByIdAndDelete(req.params.id);
+  if (!booking) return res.status(404).json({ message: "Booking not found" });
+  res.json({ message: "Deleted" });
 };

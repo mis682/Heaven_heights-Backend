@@ -12,5 +12,7 @@ router.post("/", asyncHandler(ctrl.createSubmission));
 
 router.get("/", requireAuth, requirePermission("vehicleManagement", "view"), asyncHandler(ctrl.listSubmissions));
 router.put("/:id/vehicle", requireAuth, requirePermission("vehicleManagement", "edit"), asyncHandler(ctrl.assignVehicle));
+router.put("/:id", requireAuth, requirePermission("vehicleManagement", "edit"), asyncHandler(ctrl.updateSubmission));
+router.delete("/:id", requireAuth, requirePermission("vehicleManagement", "delete"), asyncHandler(ctrl.deleteSubmission));
 
 module.exports = router;
