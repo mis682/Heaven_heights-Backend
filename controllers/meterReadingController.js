@@ -53,6 +53,36 @@ exports.listSubmissions = async (req, res) => {
   res.json(submissions);
 };
 
+// Text/number fields only — the meter image captured at submission time
+// isn't editable here (stays as originally uploaded), same convention as
+// Vehicle Management's ride edit.
+exports.updateSubmission = async (req, res) => {
+  const { siteName, submittedBy, readingDate, meterReading, md } = req.body;
+  if (!siteName || !submittedBy || !readingDate || meterReading === undefined || meterReading === "") {
+    return res.status(400).json({ message: "siteName, submittedBy, readingDate and meterReading are required" });
+  }
+
+  const submission = await MeterReadingSubmission.findByIdAndUpdate(
+    req.params.id,
+    {
+      siteName,
+      submittedBy,
+      readingDate,
+      meterReading: Number(meterReading),
+      md: md !== undefined && md !== "" ? Number(md) : null,
+    },
+    { new: true, runValidators: true }
+  );
+  if (!submission) return res.status(404).json({ message: "Submission not found" });
+  res.json(submission);
+};
+
+exports.deleteSubmission = async (req, res) => {
+  const submission = await MeterReadingSubmission.findByIdAndDelete(req.params.id);
+  if (!submission) return res.status(404).json({ message: "Submission not found" });
+  res.json({ message: "Deleted" });
+};
+
 // Automatic, review-free daily series straight from raw submissions — backs
 // the Dashboard graph.
 exports.dashboard = async (req, res) => {
