@@ -129,7 +129,8 @@ router.get(
             credits_used_percent: usage.credits?.used_percent,
           };
         } catch (err) {
-          return { label: account.label, cloud_name: account.cloud_name, error: err.message };
+          const error = err?.message || err?.error?.message || (typeof err === "string" ? err : JSON.stringify(err)) || "Unknown error";
+          return { label: account.label, cloud_name: account.cloud_name, error };
         }
       })
     );
