@@ -27,7 +27,7 @@ const METER_READING_SITES = [
   "Regal Garden 33 KV (H2421039132)",
   "Wildflower (N2092012334)",
   "Westgate (N2307029194)",
-  "Eden Garden",
+  "Eden Garden (N2191007070)",
 ];
 
 module.exports = { METER_READING_SITES };
