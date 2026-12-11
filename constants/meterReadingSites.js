@@ -5,8 +5,8 @@
 // same place, just reformatted "(GC)"/"(NP)" tags) collapsed into one entry.
 const METER_READING_SITES = [
   "Silver Estate Office (N2904022838)",
-  "Neo Meridian (N2904023562)",
-  "Hyde Park (N2904003562)",
+  "Neo Meridian (N2904003562)",
+  "Hyde Park (N2904011161)",
   "Skin Clinic (N2904003987)",
   "Flipkart (Neoteric) (N2904019475)",
   "Nagore (GC) (N2191003908)",
