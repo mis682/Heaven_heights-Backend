@@ -9,7 +9,6 @@ const Project = require("../models/Project");
 const Checkpoint = require("../models/Checkpoint");
 const PatrolSubmission = require("../models/PatrolSubmission");
 const NightGuardSubmission = require("../models/NightGuardSubmission");
-const Attendance = require("../models/Attendance");
 const SiteLocation = require("../models/SiteLocation");
 const AttendanceScan = require("../models/AttendanceScan");
 const GardenCityPatrolReport = require("../models/GardenCityPatrolReport");
@@ -28,7 +27,6 @@ const COLLECTIONS = {
   checkpoints: Checkpoint,
   patrolSubmissions: PatrolSubmission,
   nightGuardSubmissions: NightGuardSubmission,
-  attendance: Attendance,
   siteLocations: SiteLocation,
   attendanceScans: AttendanceScan,
   gardenCityPatrolReports: GardenCityPatrolReport,
