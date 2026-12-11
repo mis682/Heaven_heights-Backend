@@ -12,8 +12,9 @@ router.post("/:id/unlock", requireAuth, requirePermission("meterReading", "edit"
 router.get("/submitted", requireAuth, requirePermission("meterReading", "view"), asyncHandler(ctrl.listSubmitted));
 router.get("/site-history", requireAuth, requirePermission("meterReading", "view"), asyncHandler(ctrl.siteHistory));
 router.get("/kpi", requireAuth, requirePermission("meterReading", "view"), asyncHandler(ctrl.kpi));
-router.get("/:id", requireAuth, requirePermission("meterReading", "view"), asyncHandler(ctrl.getReport));
 // No auth on the export routes — opened via <a href>/window.open (no Authorization header to attach), same convention as every other module's export routes.
+router.get("/site-history/export-pdf", asyncHandler(ctrl.exportSiteHistoryPdf));
+router.get("/:id", requireAuth, requirePermission("meterReading", "view"), asyncHandler(ctrl.getReport));
 router.get("/:id/export", asyncHandler(ctrl.exportExcel));
 router.get("/:id/export-pdf", asyncHandler(ctrl.exportPdf));
 

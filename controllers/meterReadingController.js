@@ -4,6 +4,7 @@ const { notifyWebhook } = require("../utils/webhook");
 const { METER_READING_SITES } = require("../constants/meterReadingSites");
 const { METER_READING_AUTHORISED_PERSONS } = require("../constants/meterReadingAuthorisedPersons");
 const { computeSiteDashboard } = require("../utils/meterReadingDashboard");
+const { buildMeterReadingSiteRangePdf } = require("../utils/meterReadingSiteRangePdf");
 
 exports.meta = async (req, res) => {
   res.json({ sites: METER_READING_SITES, authorisedPersons: METER_READING_AUTHORISED_PERSONS });
@@ -103,4 +104,17 @@ exports.dashboard = async (req, res) => {
 
   const points = await computeSiteDashboard(siteName, from, to);
   res.json({ siteName, from, to, points });
+};
+
+exports.exportDashboardPdf = async (req, res) => {
+  const { siteName, from, to } = req.query;
+  if (!siteName || !from || !to) return res.status(400).json({ message: "siteName, from and to are required" });
+
+  const points = await computeSiteDashboard(siteName, from, to);
+
+  res.setHeader("Content-Type", "application/pdf");
+  res.setHeader("Content-Disposition", `attachment; filename=meter-reading-dashboard-${siteName}-${from}-to-${to}.pdf`);
+  const doc = buildMeterReadingSiteRangePdf(siteName, from, to, points, { includeStatus: false });
+  doc.pipe(res);
+  doc.end();
 };

@@ -3,6 +3,7 @@ const MeterReadingDailyReport = require("../models/MeterReadingDailyReport");
 const { METER_READING_SITES } = require("../constants/meterReadingSites");
 const { enrichEntries, findPriorReading, findPriorMd, daysBetween } = require("../utils/meterReadingCalc");
 const { buildMeterReadingReportPdf } = require("../utils/meterReadingReportPdf");
+const { buildMeterReadingSiteRangePdf } = require("../utils/meterReadingSiteRangePdf");
 
 const STATUS_OPTIONS = ["normal", "holiday", "closed"];
 
@@ -101,10 +102,8 @@ exports.listSubmitted = async (req, res) => {
 
 // Per-site time series — Date | Reading | Per Day Reading | MD | Per Day MD
 // | Status — across a date range, for the Admin Report View's site dropdown.
-exports.siteHistory = async (req, res) => {
-  const { site, from, to } = req.query;
-  if (!site || !from || !to) return res.status(400).json({ message: "site, from and to are required" });
-
+// Shared by the JSON route and its PDF export.
+async function computeSiteHistoryRows(site, from, to) {
   const reports = await MeterReadingDailyReport.find({
     status: "submitted",
     reportDate: { $gte: from, $lte: to },
@@ -144,7 +143,28 @@ exports.siteHistory = async (req, res) => {
     rows.push({ date: r.reportDate, reading, perDayReading, spansDays, md: entry.md, perDayMd, mdSpansDays, status: entry.status });
   }
 
+  return rows;
+}
+
+exports.siteHistory = async (req, res) => {
+  const { site, from, to } = req.query;
+  if (!site || !from || !to) return res.status(400).json({ message: "site, from and to are required" });
+
+  const rows = await computeSiteHistoryRows(site, from, to);
   res.json({ site, from, to, rows });
+};
+
+exports.exportSiteHistoryPdf = async (req, res) => {
+  const { site, from, to } = req.query;
+  if (!site || !from || !to) return res.status(400).json({ message: "site, from and to are required" });
+
+  const rows = await computeSiteHistoryRows(site, from, to);
+
+  res.setHeader("Content-Type", "application/pdf");
+  res.setHeader("Content-Disposition", `attachment; filename=meter-reading-${site}-${from}-to-${to}.pdf`);
+  const doc = buildMeterReadingSiteRangePdf(site, from, to, rows, { includeStatus: true });
+  doc.pipe(res);
+  doc.end();
 };
 
 // Total/average/highest/lowest per-day consumption per site, over a date
