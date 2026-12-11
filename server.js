@@ -57,7 +57,6 @@ app.use("/api/auth", lazyRoute(() => require("./routes/auth")));
 app.use("/api/users", lazyRoute(() => require("./routes/users")));
 app.use("/api/roles", lazyRoute(() => require("./routes/roles")));
 app.use("/api/employees", lazyRoute(() => require("./routes/employees")));
-app.use("/api/guards", lazyRoute(() => require("./routes/guards")));
 app.use("/api/projects", lazyRoute(() => require("./routes/projects")));
 app.use("/api/patrol", lazyRoute(() => require("./routes/patrol")));
 app.use("/api/patrol-reports", lazyRoute(() => require("./routes/patrolReports")));

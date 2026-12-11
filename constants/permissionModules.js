@@ -31,7 +31,7 @@ const PERMISSION_MODULES = [
   { key: "pmGardenCity", label: "Garden City" },
   { key: "maintenanceUniform", label: "Maintenance Uniform" },
   { key: "maintenanceStaff", label: "Maintenance Staff" },
-  { key: "guards", label: "Guard Master Data" },
+  { key: "guards", label: "Print ID Cards" },
   { key: "projects", label: "Projects" },
   { key: "siteLocations", label: "Site Locations" },
   { key: "media", label: "Media" },

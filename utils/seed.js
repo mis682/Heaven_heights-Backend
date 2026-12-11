@@ -5,7 +5,6 @@ const { parse } = require("csv-parse/sync");
 const connectDB = require("../config/db");
 const Project = require("../models/Project");
 const Checkpoint = require("../models/Checkpoint");
-const Guard = require("../models/Guard");
 const Employee = require("../models/Employee");
 const MaintenanceStaff = require("../models/MaintenanceStaff");
 
@@ -78,33 +77,6 @@ async function seedProjectsAndCheckpoints() {
   console.log("[seed] projects + checkpoints ready");
 }
 
-async function seedGuards() {
-  const csvPath = path.join(__dirname, "..", "guard_master_seed.csv");
-  if (!fs.existsSync(csvPath)) {
-    console.warn(`[seed] guard_master_seed.csv not found at ${csvPath}, skipping guard seed`);
-    return;
-  }
-
-  const content = fs.readFileSync(csvPath, "utf-8");
-  const records = parse(content, { columns: true, skip_empty_lines: true, trim: true });
-
-  for (const row of records) {
-    await Guard.findOneAndUpdate(
-      { employeeId: row.EmployeeID },
-      {
-        employeeId: row.EmployeeID,
-        name: row.Name,
-        siteName: row.SiteName,
-        module: row.Module,
-        formActive: String(row.FormActive).trim().toLowerCase() === "yes",
-      },
-      { upsert: true, new: true, setDefaultsOnInsert: true }
-    );
-  }
-
-  console.log(`[seed] guards ready (${records.length} rows)`);
-}
-
 async function seedMaintenanceStaff() {
   const csvPath = path.join(__dirname, "..", "maintenance_staff_seed.csv");
   if (!fs.existsSync(csvPath)) {
@@ -145,7 +117,6 @@ async function seedEmployees() {
 async function run() {
   await connectDB();
   await seedProjectsAndCheckpoints();
-  await seedGuards();
   await seedMaintenanceStaff();
   await seedEmployees();
   console.log("[seed] done");

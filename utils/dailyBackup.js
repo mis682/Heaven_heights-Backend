@@ -5,7 +5,6 @@ const { istDateKey } = require("./istDateRange");
 const BackupState = require("../models/BackupState");
 
 const Employee = require("../models/Employee");
-const Guard = require("../models/Guard");
 const Project = require("../models/Project");
 const Checkpoint = require("../models/Checkpoint");
 const PatrolSubmission = require("../models/PatrolSubmission");
@@ -25,7 +24,6 @@ const AttendanceOverride = require("../models/AttendanceOverride");
 // cron, not something anyone would restore from a backup.
 const COLLECTIONS = {
   employees: Employee,
-  guards: Guard,
   projects: Project,
   checkpoints: Checkpoint,
   patrolSubmissions: PatrolSubmission,
