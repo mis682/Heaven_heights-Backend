@@ -2,7 +2,7 @@ const mongoose = require("mongoose");
 
 const GCHousekeepingSubmissionSchema = new mongoose.Schema(
   {
-    formNumber: { type: Number, required: true, enum: [1, 2, 3, 4] },
+    formNumber: { type: Number, required: true, enum: [1, 2, 3] },
     submittedBy: { type: String, required: true, trim: true },
     submittedAt: { type: Date, default: Date.now },
     // Photos upload one at a time as they're captured (see addPhoto in the

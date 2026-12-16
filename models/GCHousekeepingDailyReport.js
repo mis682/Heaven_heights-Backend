@@ -10,7 +10,7 @@ const GCHousekeepingEntrySchema = new mongoose.Schema(
 );
 
 // One document per calendar date (like GardenCityPatrolReport under
-// Security) — a coordinator picks a date, all 150 checkpoint rows appear at
+// Security) — a coordinator picks a date, all 100 checkpoint rows appear at
 // once (pre-populated in the controller), and they just set each row's
 // status. Separate model from the Security one on purpose — different
 // module, different status vocabulary, different row shape (no

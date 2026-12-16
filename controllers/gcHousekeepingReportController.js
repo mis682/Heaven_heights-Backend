@@ -7,11 +7,11 @@ const { computeChecklistKpi } = require("../utils/checklistKpi");
 const { buildChecklistKpiPdf } = require("../utils/checklistKpiPdf");
 const { recordMetric } = require("../utils/requestMetrics"); // TEMP diagnostic
 
-// Garden City Housekeeping always covers checkpoints 1-150 (the same range
-// split across GC Form 1-4) — every date's report gets all 150 rows
+// Garden City Housekeeping always covers checkpoints 1-100 (the same range
+// split across GC Form 1-3) — every date's report gets all 100 rows
 // pre-populated at once so the coordinator only has to set statuses, never
 // add rows one at a time.
-const TOTAL_CHECKPOINTS = 150;
+const TOTAL_CHECKPOINTS = 100;
 
 exports.meta = async (req, res) => {
   const schedule = Array.from({ length: TOTAL_CHECKPOINTS }, (_, i) => ({ checkpointId: i + 1 }));
