@@ -21,6 +21,7 @@ const SlotBookingSchema = new mongoose.Schema(
     fromLocation: { type: String, required: true, trim: true },
     toLocation: { type: String, required: true, trim: true },
     slotTiming: { type: String, required: true, enum: SLOT_TIMINGS },
+    remarks: { type: String, default: "", trim: true },
     // Assigned later by the coordinator from the Submissions page — empty
     // until then.
     vehicleName: { type: String, default: "" },

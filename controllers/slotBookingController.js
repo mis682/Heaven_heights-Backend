@@ -21,7 +21,7 @@ exports.bookedSlots = async (req, res) => {
 };
 
 exports.createSubmission = async (req, res) => {
-  const { date, department, personName, description, fromLocation, toLocation, slotTiming } = req.body;
+  const { date, department, personName, description, fromLocation, toLocation, slotTiming, remarks } = req.body;
   if (!date || !department || !personName || !description || !fromLocation || !toLocation || !slotTiming) {
     return res.status(400).json({
       message: "date, department, personName, description, fromLocation, toLocation and slotTiming are required",
@@ -31,7 +31,7 @@ exports.createSubmission = async (req, res) => {
   if (!SlotBooking.SLOT_TIMINGS.includes(slotTiming)) return res.status(400).json({ message: "Invalid slotTiming" });
 
   try {
-    const booking = await SlotBooking.create({ date, department, personName, description, fromLocation, toLocation, slotTiming });
+    const booking = await SlotBooking.create({ date, department, personName, description, fromLocation, toLocation, slotTiming, remarks: remarks || "" });
     res.status(201).json(booking);
   } catch (err) {
     if (err.code === 11000) {
@@ -64,7 +64,7 @@ exports.assignVehicle = async (req, res) => {
 };
 
 exports.updateSubmission = async (req, res) => {
-  const { date, department, personName, description, fromLocation, toLocation, slotTiming } = req.body;
+  const { date, department, personName, description, fromLocation, toLocation, slotTiming, remarks } = req.body;
   if (!date || !department || !personName || !description || !fromLocation || !toLocation || !slotTiming) {
     return res.status(400).json({
       message: "date, department, personName, description, fromLocation, toLocation and slotTiming are required",
@@ -76,7 +76,7 @@ exports.updateSubmission = async (req, res) => {
   try {
     const booking = await SlotBooking.findByIdAndUpdate(
       req.params.id,
-      { date, department, personName, description, fromLocation, toLocation, slotTiming },
+      { date, department, personName, description, fromLocation, toLocation, slotTiming, remarks: remarks || "" },
       { new: true, runValidators: true }
     );
     if (!booking) return res.status(404).json({ message: "Booking not found" });
