@@ -157,6 +157,7 @@ const HEAD_OFFICE_FORMS = [
       "Bade Sir Cabin floor",
       "Monica Mam Cabin floor",
       "Workstation area (Bade Sir) floor",
+      "Coffee Machine Cleaning",
     ].map((label) => photo(label)),
   },
   {
