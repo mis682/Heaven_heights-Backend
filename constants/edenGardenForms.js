@@ -7,6 +7,9 @@ function photo(label, opts = {}) {
   return { label, type: "photo", ...opts };
 }
 
+// Floors not listed here have just 1 dustbin.
+const EG_DUSTBIN_COUNTS = { 2: 2, 5: 2, 7: 2, 10: 2 };
+
 const EDEN_GARDEN_FORMS = [
   {
     formNumber: 1,
@@ -14,7 +17,9 @@ const EDEN_GARDEN_FORMS = [
     checkpoints: Array.from({ length: 10 }, (_, i) => i + 1)
       .flatMap((floor) => {
         const suffix = floor === 1 ? "st" : floor === 2 ? "nd" : floor === 3 ? "rd" : "th";
-        return [photo(`Corridor-1 (${floor}${suffix} Floor)`), photo(`Corridor-2 (${floor}${suffix} Floor)`)];
+        const dustbinCount = EG_DUSTBIN_COUNTS[floor] || 1;
+        const dustbins = Array.from({ length: dustbinCount }, (_, i) => photo(`Dustbin-${i + 1} (${floor}${suffix} Floor)`));
+        return [photo(`Corridor-1 (${floor}${suffix} Floor)`), photo(`Corridor-2 (${floor}${suffix} Floor)`), ...dustbins];
       })
       .concat(photo("Fire System (Terrace Floor)")),
   },
