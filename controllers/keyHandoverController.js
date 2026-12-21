@@ -1,6 +1,6 @@
 const KeyHandover = require("../models/KeyHandover");
 
-const VEHICLES = ["Car", "EV"];
+const VEHICLES = ["Car", "EV", "Camry"];
 const DRIVERS = ["Neeraj", "Manoj", "Dharmendra", "Gajendra"];
 
 exports.meta = async (req, res) => {
