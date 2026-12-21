@@ -2,6 +2,7 @@ const bcrypt = require("bcryptjs");
 const User = require("../models/User");
 const { sign, verify, TOKEN_TTL_MS } = require("../utils/authToken");
 const { computeFingerprint } = require("../utils/userFingerprint");
+const { fileToUrl } = require("../middleware/upload");
 
 exports.login = async (req, res) => {
   const { email, password } = req.body;
@@ -20,7 +21,18 @@ exports.login = async (req, res) => {
     exp: Date.now() + TOKEN_TTL_MS,
   });
 
-  res.json({ id: user._id, name: user.name, email: user.email, role: user.role, permissions: user.permissions, token });
+  res.json({ id: user._id, name: user.name, email: user.email, role: user.role, permissions: user.permissions, photo: user.photo, token });
+};
+
+// Self-service only — a user sets/changes their own profile photo, never
+// required for anything. requireAuth already re-fetched req.user fresh for
+// this request, so it's safe to mutate and save directly.
+exports.updateMyPhoto = async (req, res) => {
+  if (req.file) {
+    req.user.photo = fileToUrl(req.file);
+    await req.user.save();
+  }
+  res.json({ photo: req.user.photo });
 };
 
 // Lets an already-logged-in client notice its account was changed (password
