@@ -5,6 +5,7 @@ const { METER_READING_SITES } = require("../constants/meterReadingSites");
 const { METER_READING_AUTHORISED_PERSONS } = require("../constants/meterReadingAuthorisedPersons");
 const { computeSiteDashboard } = require("../utils/meterReadingDashboard");
 const { buildMeterReadingSiteRangePdf } = require("../utils/meterReadingSiteRangePdf");
+const { buildIstDateRangeFilter } = require("../utils/istDateRange");
 
 exports.meta = async (req, res) => {
   res.json({ sites: METER_READING_SITES, authorisedPersons: METER_READING_AUTHORISED_PERSONS });
@@ -58,9 +59,14 @@ exports.createSubmission = async (req, res) => {
 };
 
 exports.listSubmissions = async (req, res) => {
-  const { siteName } = req.query;
+  const { siteName, submittedBy, dateFrom, dateTo } = req.query;
   const filter = {};
   if (siteName) filter.siteName = siteName;
+  if (submittedBy) filter.submittedBy = submittedBy;
+  // Only applied when the coordinator actually picks a date — unlike other
+  // modules, this page defaults to showing everything (up to 1000, newest
+  // first), not a rolling recent window.
+  if (dateFrom || dateTo) filter.submittedAt = buildIstDateRangeFilter(dateFrom, dateTo);
 
   const submissions = await MeterReadingSubmission.find(filter).sort({ submittedAt: -1 }).limit(1000);
   res.json(submissions);
