@@ -7,6 +7,7 @@ const StaffProfileDetail = require("../models/StaffProfileDetail");
 const { fileToUrl } = require("../middleware/upload");
 const { haversineMeters } = require("../utils/geo");
 const { buildTeamAttendancePdf } = require("../utils/teamAttendancePdf");
+const { buildAttendanceLedgerPdf } = require("../utils/attendanceLedgerPdf");
 const { istDateKey, istHour, istDayStart, istMinutesOfDay } = require("../utils/istDateRange");
 const { notifyWebhook } = require("../utils/webhook");
 
@@ -449,6 +450,25 @@ exports.monthSummary = async (req, res) => {
       ...statusTotals(r.days),
     })),
   });
+};
+
+// Single-employee version of the Team Attendance PDF — the Staff Profile
+// page's Attendance Ledger calendar for one person, one month, as a row-per-
+// day table instead of the team-wide day-matrix layout.
+exports.exportAttendanceLedgerPdf = async (req, res) => {
+  const { month, year, search } = req.query;
+  const { rows, month: m, year: y } = await computeMonthSummary({ month, year, search });
+  const row = rows.find((r) => r.employeeId === search) || rows[0];
+  if (!row) return res.status(404).json({ message: "Staff not found" });
+
+  res.setHeader("Content-Type", "application/pdf");
+  res.setHeader(
+    "Content-Disposition",
+    `attachment; filename=attendance-ledger-${row.employeeId}-${y}-${String(m).padStart(2, "0")}.pdf`
+  );
+  const doc = buildAttendanceLedgerPdf(row.name, row.employeeId, `${MONTH_NAMES[m - 1]} ${y}`, row.days);
+  doc.pipe(res);
+  doc.end();
 };
 
 exports.setAttendanceOverride = async (req, res) => {

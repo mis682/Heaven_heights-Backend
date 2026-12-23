@@ -27,6 +27,12 @@ router.get(
   requirePermission("attendance", "view"),
   asyncHandler(ctrl.exportTeamAttendancePdf)
 );
+router.get(
+  "/ledger/export-pdf",
+  requireAuth,
+  requirePermission("attendance", "view"),
+  asyncHandler(ctrl.exportAttendanceLedgerPdf)
+);
 router.post("/override", requireAuth, requirePermission("attendance", "edit"), asyncHandler(ctrl.setAttendanceOverride));
 router.delete("/override", requireAuth, requirePermission("attendance", "edit"), asyncHandler(ctrl.clearAttendanceOverride));
 router.delete("/:id", requireAuth, requirePermission("attendance", "delete"), asyncHandler(ctrl.remove));
