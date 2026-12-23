@@ -30,10 +30,11 @@ exports.createSubmission = async (req, res) => {
 };
 
 exports.listSubmissions = async (req, res) => {
-  const { siteName, designation, dateFrom, dateTo } = req.query;
+  const { siteName, designation, shift, dateFrom, dateTo } = req.query;
   const filter = {};
   if (siteName) filter.siteName = siteName;
   if (designation) filter.designation = designation;
+  if (shift) filter.shift = shift;
   const dateFilter = buildIstDateRangeFilter(dateFrom, dateTo);
   if (dateFilter) filter.submittedAt = dateFilter;
 
