@@ -120,7 +120,9 @@ app.use("/api/maintenance-uniform-report", lazyRoute(() => require("./routes/mai
 app.use("/api/print-id-cards", lazyRoute(() => require("./routes/idCardPrint")));
 app.use("/api/garden-city-patrol-report", lazyRoute(() => require("./routes/gardenCityPatrolReport")));
 app.use("/api/media", lazyRoute(() => require("./routes/media")));
+app.use("/api/render-usage", lazyRoute(() => require("./routes/renderUsage")));
 app.use("/api/cron", lazyRoute(() => require("./routes/cron")));
+app.use("/mcp", lazyRoute(() => require("./routes/mcp")));
 
 app.get("/api/health", (req, res) => res.json({ status: "ok" }));
 
