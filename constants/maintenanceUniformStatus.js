@@ -9,6 +9,7 @@ const MAINTENANCE_UNIFORM_STATUS_OPTIONS = [
   "Same image",
   "missing image",
   "holiday",
+  "Weekoff",
 ];
 
 // Daily Report groups staff by designation in this fixed order (Security
