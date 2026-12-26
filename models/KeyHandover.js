@@ -5,7 +5,7 @@ const mongoose = require("mongoose");
 // coordinator once the vehicle key is handed back, from the Submissions page.
 const KeyHandoverSchema = new mongoose.Schema(
   {
-    vehicle: { type: String, required: true, enum: ["Car", "EV"] },
+    vehicle: { type: String, required: true, enum: ["Car", "EV", "Camry"] },
     date: { type: String, required: true },
     driverName: { type: String, required: true, trim: true },
     inTime: { type: String, required: true },
